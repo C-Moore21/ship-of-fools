@@ -10,6 +10,8 @@ import { fetchSourceTracks } from '../audio/engine'
 import type { AudioShow, AudioSource } from '../audio/types'
 import { formatDate } from '../utils/format'
 import { totalShows as fallbackTotalShows } from '../data/years'
+import { getRandomShow } from '../api/client'
+import { initListenRecorder, setListenUser } from '../audio/listens'
 import { useMyListens, useReleases, useShow, useShowsForYear, useSources, useTodaysPick, useYears } from '../hooks/useSofData'
 import { LoungePanel, useLounge } from '../lounge'
 import { LoginModal, useAuth } from '../auth-and-social'
@@ -274,6 +276,12 @@ export function Browse({ compact, visualizer: _visualizer }: BrowseProps) {
   // Shared "jump to a show by date" — used by all cross-tab / modal callbacks.
   // Memoizing this once keeps every panel/modal that receives it stable, so
   // they don't re-render on every Browse render.
+  // Report playback to /api/listens. Nothing in the beta did this before, so
+  // History, Stats, Leaderboard and the "previously listened" ticks all stayed
+  // empty however much you played.
+  useEffect(() => initListenRecorder(), [])
+  useEffect(() => { setListenUser(auth.user ?? null) }, [auth.user])
+
   const openShowByDate = useCallback((d: string) => {
     setActiveTab('Browse')
     const y = Number(d.slice(0, 4))
@@ -282,11 +290,23 @@ export function Browse({ compact, visualizer: _visualizer }: BrowseProps) {
     setMobilePane('detail')
   }, [])
 
-  const rollGambler = useCallback(() => {
+  // The Gambler draws from the whole archive via /api/random-show, the way
+  // classic does. Picking out of `yearShows` only ever rolled within the year
+  // already on screen, which is not what the dice imply. Falls back to that
+  // local roll if the request fails, so the button never feels dead.
+  const rollGambler = useCallback(async () => {
+    try {
+      const pick = await getRandomShow()
+      if (pick?.show_date) {
+        openShowByDate(pick.show_date)
+        return
+      }
+    } catch {
+      /* fall through to the local roll */
+    }
     if (yearShows.length === 0) return
-    const pick = yearShows[Math.floor(Math.random() * yearShows.length)]
-    selectShow(pick)
-  }, [yearShows, selectShow])
+    selectShow(yearShows[Math.floor(Math.random() * yearShows.length)])
+  }, [yearShows, selectShow, openShowByDate])
 
   const goBackToList = useCallback(() => setMobilePane('list'), [])
   const requestLogin = useCallback(() => setLoginOpen(true), [])
@@ -383,6 +403,7 @@ export function Browse({ compact, visualizer: _visualizer }: BrowseProps) {
   return (
     <div className="flex h-full w-full flex-col bg-bg">
       <AppHeader
+          onOpenShow={openShowByDate}
         user={auth.user}
         onLoginClick={requestLogin}
         onLogoutClick={doLogout}

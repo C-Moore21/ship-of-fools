@@ -141,6 +141,21 @@ export function getTracks(sourceId: string): Promise<RawTracksDoc> {
   return jsonFetch<RawTracksDoc>(`/api/sources/${encodeURIComponent(sourceId)}/tracks`)
 }
 
+export interface RawRandomShow {
+  show_id: string
+  show_date: string
+  venue: string
+  location: string
+  avg_rating?: number | null
+  num_reviews?: number
+}
+
+/** Gambler — a random show from the whole archive, or from one year. */
+export function getRandomShow(year?: number): Promise<RawRandomShow> {
+  const q = year ? `?year=${encodeURIComponent(String(year))}` : ''
+  return jsonFetch<RawRandomShow>(`/api/random-show${q}`)
+}
+
 export function getTodaysPick(): Promise<RawTodayPick[]> {
   return jsonFetch<RawTodayPick[]>('/api/today')
 }

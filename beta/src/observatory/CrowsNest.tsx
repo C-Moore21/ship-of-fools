@@ -13,7 +13,7 @@
 //    schedules a repaint via the same rAF pump used for playback.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useShowsMap, useUsStates } from './useObservatory';
+import { useEurope, useExtraCountries, useShowsMap, useUsStates } from './useObservatory';
 import type { GeoJSONFeatureCollection, MapShow } from './api';
 
 interface Props {
@@ -125,6 +125,9 @@ function drawGeoLayer(
 const CrowsNest: React.FC<Props> = ({ onOpenShow }) => {
   const { data: mapRes, loading, error, reload } = useShowsMap();
   const { data: statesGeo } = useUsStates();
+  // Europe '72/'81 and the Egypt/Canada/Jamaica stops need their own outlines.
+  const { data: europeGeo } = useEurope();
+  const { data: extraGeo } = useExtraCountries();
   const shows = mapRes?.shows || [];
 
   // Sorted date list drives the scrubber index.
@@ -187,6 +190,8 @@ const CrowsNest: React.FC<Props> = ({ onOpenShow }) => {
     ctx.fillStyle = '#06111e';
     ctx.fillRect(0, 0, W, H);
     drawGeoLayer(ctx, statesGeo, W, vp, 'rgba(255,255,255,0.07)', 'rgba(255,255,255,0.17)');
+    drawGeoLayer(ctx, europeGeo, W, vp, 'rgba(255,255,255,0.07)', 'rgba(255,255,255,0.17)');
+    drawGeoLayer(ctx, extraGeo, W, vp, 'rgba(255,255,255,0.07)', 'rgba(255,255,255,0.17)');
 
     const visible = getVisible();
     const clusters = clusterShows(visible);
@@ -243,10 +248,10 @@ const CrowsNest: React.FC<Props> = ({ onOpenShow }) => {
         ctx.fillText(n > 99 ? '99+' : String(n), x, y);
       }
     });
-  }, [statesGeo, allDates, maxIdx, getVisible]);
+  }, [statesGeo, europeGeo, extraGeo, allDates, maxIdx, getVisible]);
 
   // Repaint whenever any dependency of `draw` changes.
-  useEffect(() => { draw(); }, [draw, scrubIdx, mode, drill, shows, statesGeo]);
+  useEffect(() => { draw(); }, [draw, scrubIdx, mode, drill, shows, statesGeo, europeGeo, extraGeo]);
 
   // ResizeObserver on the wrapper — canvas.offsetWidth is CSS-pixels only.
   useEffect(() => {

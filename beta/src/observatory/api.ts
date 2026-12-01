@@ -95,3 +95,14 @@ export async function getShowsMap(): Promise<ShowsMapResponse> {
 export function getUsStates(): Promise<GeoJSONFeatureCollection> {
   return j<GeoJSONFeatureCollection>('/api/map/us-states');
 }
+
+/** Europe outlines — without these the 1972 and 1981 European tours plot as
+ *  dots floating on empty canvas. Classic draws all three layers. */
+export function getEurope(): Promise<GeoJSONFeatureCollection> {
+  return j<GeoJSONFeatureCollection>('/api/map/europe');
+}
+
+/** Canada, Egypt, Jamaica, Bahamas — the remaining non-US, non-Europe stops. */
+export function getExtraCountries(): Promise<GeoJSONFeatureCollection> {
+  return j<GeoJSONFeatureCollection>('/api/map/extra-countries');
+}

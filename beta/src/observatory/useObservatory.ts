@@ -11,6 +11,8 @@ import {
   ScatterResponse,
   ShowsMapResponse,
   GeoJSONFeatureCollection,
+  getEurope,
+  getExtraCountries,
 } from './api';
 
 interface AsyncState<T> {
@@ -25,6 +27,8 @@ let heatmapCache: HeatmapResponse | null = null;
 const scatterCache = new Map<string, ScatterResponse>();
 let showsMapCache: ShowsMapResponse | null = null;
 let usStatesCache: GeoJSONFeatureCollection | null = null;
+let europeCache: GeoJSONFeatureCollection | null = null;
+let extraCache: GeoJSONFeatureCollection | null = null;
 
 function useAsync<T>(
   key: string,
@@ -106,5 +110,23 @@ export function useUsStates() {
     getUsStates,
     () => usStatesCache,
     v => { usStatesCache = v; },
+  );
+}
+
+export function useEurope() {
+  return useAsync<GeoJSONFeatureCollection>(
+    'europe',
+    getEurope,
+    () => europeCache,
+    v => { europeCache = v; },
+  );
+}
+
+export function useExtraCountries() {
+  return useAsync<GeoJSONFeatureCollection>(
+    'extra-countries',
+    getExtraCountries,
+    () => extraCache,
+    v => { extraCache = v; },
   );
 }

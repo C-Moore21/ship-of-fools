@@ -4,9 +4,12 @@
 // app and always reflects "what's actually playing".
 
 import React from 'react';
-import { PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon, Volume2Icon, VolumeXIcon } from 'lucide-react';
+import { ActivityIcon, PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon, Volume2Icon, VolumeXIcon } from 'lucide-react';
 import { formatDuration } from '../utils/format';
 import { useSofAudio, useSofAudioTime } from './useSofAudio';
+import { Visualizer } from '../components/Visualizer';
+
+const VIZ_KEY = 'sof_viz';
 
 export function PlayerBar() {
   const {
@@ -27,6 +30,21 @@ export function PlayerBar() {
     airplayActive,
   } = useSofAudio();
   const { elapsed, duration } = useSofAudioTime();
+
+  // Classic has a viz toggle; beta shipped the component but never mounted it.
+  // Deliberately the synthetic meter — a real analyser needs an
+  // AudioContext MediaElementSource, which permanently rebinds the element and
+  // is what broke casting last time. Preference is per-viewer, so localStorage.
+  const [vizOn, setVizOn] = React.useState(() => {
+    try { return localStorage.getItem(VIZ_KEY) === '1'; } catch { return false; }
+  });
+  const toggleViz = React.useCallback(() => {
+    setVizOn((on) => {
+      const next = !on;
+      try { localStorage.setItem(VIZ_KEY, next ? '1' : '0'); } catch {}
+      return next;
+    });
+  }, []);
 
   const hasTrack = !!track;
   const effectiveDuration = duration || track?.duration || 0;
@@ -122,6 +140,22 @@ export function PlayerBar() {
       </div>
 
       <div className="hidden w-[280px] items-center justify-end gap-4 md:flex">
+        {vizOn && (
+          <div className="hidden h-7 w-[108px] shrink-0 items-center lg:flex" aria-hidden="true">
+            <Visualizer mode="bars" active={playing} />
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={toggleViz}
+          aria-pressed={vizOn}
+          title={vizOn ? 'Hide visualizer' : 'Show visualizer'}
+          aria-label="Toggle visualizer"
+          className={`rounded-sm px-1.5 py-1 transition-colors ${
+            vizOn ? 'text-accent' : 'text-muted hover:text-ink'
+          }`}>
+          <ActivityIcon className="h-4 w-4" />
+        </button>
         <button
           type="button"
           onClick={toggleTrip}

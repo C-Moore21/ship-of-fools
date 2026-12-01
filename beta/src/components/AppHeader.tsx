@@ -9,6 +9,7 @@ import {
   MessageSquareIcon,
 } from 'lucide-react'
 import { Stealie } from './Stealie'
+import { NowSpinning } from '../auth-and-social/NowSpinning'
 
 const LAUNCHERS = [
   { id: 'search', label: 'Search', Icon: SearchIcon },
@@ -26,6 +27,7 @@ interface AppHeaderProps {
   onLoungeClick: () => void
   loungeUnread: number
   loungeVisible: boolean
+  onOpenShow?: (date: string) => void
   onGambler: () => void
   onExitBeta?: () => void
   onSearchClick?: () => void
@@ -42,6 +44,7 @@ function AppHeaderImpl({
   onLoungeClick,
   loungeUnread,
   loungeVisible,
+  onOpenShow,
   onGambler,
   onExitBeta,
   onSearchClick,
@@ -117,6 +120,8 @@ function AppHeaderImpl({
       </nav>
 
       <div className="ml-2 hidden items-center gap-3 border-l border-line pl-4 md:flex">
+        <NowSpinning onOpenShow={onOpenShow} />
+
         {user ? (
           <>
             <span className="text-[11px] text-muted">

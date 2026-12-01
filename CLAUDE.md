@@ -107,9 +107,12 @@ git add beta/ static/beta/       # commit source + bundle
 **Directory layout:**
 - `beta/src/pages/Browse.tsx` — top-level composition (3-column layout, tabs, modals mounted here)
 - `beta/src/components/` — AppHeader, YearRail, ShowList, ShowDetail, Setlist, PlayerBar (unused — see audio/), Visualizer, Badges, Stealie
-- `beta/src/audio/` — engine.ts (2× `<audio>`, MediaSession, AirPlay-safe, gapless, Trip Mode), useSofAudio (structural), useSofAudioTime (time-only — only PlayerBar subscribes), PlayerBar, ResumePrompt, TripMode
+- `beta/src/audio/` — listens.ts (reports playback to `/api/listens`; without it History,
+  Stats, Leaderboard, the replay ticks and `now-spinning` are all permanently empty — mounted
+  once from Browse via `initListenRecorder`, told who is logged in via `setListenUser`),
+  engine.ts (2× `<audio>`, MediaSession, AirPlay-safe, gapless, Trip Mode), useSofAudio (structural), useSofAudioTime (time-only — only PlayerBar subscribes), PlayerBar, ResumePrompt, TripMode
 - `beta/src/lounge/` — full-parity chat (reactions, replies, mentions, resize, timestamps, links + gd-date jumps)
-- `beta/src/auth-and-social/` — useAuth, LoginModal, RatingStars (half-star), NoteEditor, useShowRating, useShowNote, useTrackRatings
+- `beta/src/auth-and-social/` — useAuth, LoginModal, RatingStars (half-star), NoteEditor, useShowRating, useShowNote, useTrackRatings, NowSpinning (header chip, 30s poll)
 - `beta/src/observatory/` — Heatmap, Scatter, CrowsNest (canvas), ObservatoryModal
 - `beta/src/search/` — SearchPalette (⌘K / `/`)
 - `beta/src/modals/` — TodayInHistoryModal, BlindTestModal, TripBanner
@@ -180,6 +183,13 @@ measure→fix→verify→keep-or-revert iteration.
 - Show list hover triggers `prefetchShow(date)` (the one-shot detail, incl. tracks); year hover triggers `prefetchShowsForYear`.
 - Set-list rows are memoized as `TrackRow`; only 2 rows re-render on trackchange (not 25+).
 - No `backdrop-blur` anywhere — it's compositor-thrash on scroll.
+- The PlayerBar visualizer is a **synthetic** rAF meter on purpose. A real analyser needs an
+  AudioContext `MediaElementSource`, which permanently rebinds the audio element — that is
+  what broke casting before. Never swap it for a real one.
+- Gambler calls `/api/random-show` (whole archive). It used to roll within the loaded year
+  only, which is not what the dice imply.
+- CrowsNest draws three GeoJSON layers: us-states, europe, extra-countries. Beta drew only
+  the first, so the European tours plotted on empty canvas.
 
 ## What NOT to do
 - Don't fan out sub-agents unless the user explicitly asks — they cost the most tokens (each spins up a fresh context reading `app.py` + `templates/index.html` + several beta files).
