@@ -106,6 +106,24 @@ worst case.
 **Watch:** gate on a short dwell (~80ms) so a pointer crossing 40 rows does not fire 120
 requests.
 
+### H7 — no scenario covers a COLD year switch *(open — this gap hid a real bug)*
+`year-click` and `year-click-dense` both park on one year and click another, but by rep 2
+every year involved is already in the module Promise cache, so they only ever measured a
+**warm** switch (~32ms). A cold switch goes to the network, and that is where the
+stale-row bug lived: `useAsync` kept the previous key's data while the next key loaded, so
+the heading flipped to the new year immediately while the rows underneath stayed the old
+year's for the whole request — 1-3s on Render. A user reported it; the bench could not see
+it, and the `until` predicate would have accepted the stale rows anyway (it only checked
+that *some* row existed under the new year's aria-label, not that the row belonged to the
+year). Predicate now checks a row's text actually matches the year.
+
+Fixing the predicate barely moved the numbers precisely because these scenarios are warm.
+Add a `year-click-cold` scenario that clicks a year never visited in the page session; it
+changes the scenario set, so do it in its own iteration with a deliberate re-baseline.
+
+**Lesson worth keeping:** a scenario whose data is cached by its own `prepare` is not
+testing the path a user takes once. Check what the fixtures are actually serving.
+
 ### H4 — year click re-renders the whole show list *(open, medium)*
 `ShowList` maps every row inline; `year-click-dense` should show it. Rows are not memoized
 the way `TrackRow` is in `Setlist.tsx`. Extract a memoized `ShowRow` and check the

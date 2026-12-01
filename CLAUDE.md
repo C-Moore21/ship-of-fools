@@ -129,6 +129,9 @@ git add beta/ static/beta/       # commit source + bundle
 - Modals + section panels are `React.lazy`; first-paint bundle stays small
 - Hover prefetch on year rows + show rows
 - Module-level Promise caches dedupe requests; `useShowRating` / `useShowNote` do write-back on save
+- `useAsync` scopes `data` to the key it was fetched for (`dataKey`). Returning the previous
+  key's data during the next key's fetch meant a year click swapped the heading instantly
+  while the rows below stayed the old year's for the whole request. Never relax this.
 - `useAsync` takes a `publish` callback so a hook can paint an incomplete result early.
   `useShow` uses it to render the setlist before setlist-stats resolves — those badges are
   decoration on rows that are already correct, and awaiting them held the whole detail pane

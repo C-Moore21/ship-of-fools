@@ -53,31 +53,37 @@ function useAsync<T>(
   key: string | null,
   run: (publish: (partial: T) => void) => Promise<T>,
 ): AsyncState<T> {
-  const [state, setState] = useState<AsyncState<T>>({
+  // `dataKey` is which key `data` actually belongs to. Without it, state from
+  // the previous key stayed visible during the next key's fetch: clicking a
+  // year in the rail swapped the heading to the new year immediately while the
+  // rows underneath were still the old year's shows, for as long as the request
+  // took. Callers must never be handed data from a key they are no longer on.
+  const [state, setState] = useState<AsyncState<T> & { dataKey: string | null }>({
     data: null,
     loading: key != null,
     error: null,
+    dataKey: null,
   })
 
   useEffect(() => {
     if (key == null) {
-      setState({ data: null, loading: false, error: null })
+      setState({ data: null, loading: false, error: null, dataKey: null })
       return
     }
     let alive = true
     setState((s) => ({ ...s, loading: true, error: null }))
     const publish = (partial: T) => {
       if (!alive) return
-      setState({ data: partial, loading: false, error: null })
+      setState({ data: partial, loading: false, error: null, dataKey: key })
     }
     run(publish)
       .then((data) => {
         if (!alive) return
-        setState({ data, loading: false, error: null })
+        setState({ data, loading: false, error: null, dataKey: key })
       })
       .catch((error: Error) => {
         if (!alive) return
-        setState({ data: null, loading: false, error })
+        setState({ data: null, loading: false, error, dataKey: key })
       })
     return () => {
       alive = false
@@ -86,7 +92,14 @@ function useAsync<T>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
-  return state
+  // A cached key resolves within a microtask, so this reads as "loading" for
+  // well under a frame rather than flashing an empty pane.
+  const fresh = state.dataKey === key
+  return {
+    data: fresh ? state.data : null,
+    loading: fresh ? state.loading : key != null,
+    error: fresh ? state.error : null,
+  }
 }
 
 // ─── caches ────────────────────────────────────────────────────────────────

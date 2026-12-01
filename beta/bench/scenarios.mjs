@@ -55,9 +55,19 @@ function yearScenario(id, year, parkYear, description) {
     async act(page) {
       await page.locator(YEARS, { hasText: String(year) }).first().click({ noWaitAfter: true })
     },
-    // The list's aria-label carries the year, so this is unambiguous.
+    // The aria-label alone is NOT enough. The heading flips to the new year the
+    // instant it is clicked, while the rows below can still be the previous
+    // year's shows until the fetch lands — so this predicate passed on stale
+    // content and reported a round trip as ~20ms. Check a row really belongs
+    // to the year.
     async until(page) {
-      return (await page.locator(`section[aria-label="Shows in ${year}"] ul li button`).count()) > 0
+      return page.evaluate((y) => {
+        const list = document.querySelector(`section[aria-label="Shows in ${y}"]`)
+        if (!list) return false
+        const first = list.querySelector('ul li button')
+        if (!first) return false
+        return (first.textContent || '').includes(String(y).slice(2))
+      }, year)
     },
   }
 }
