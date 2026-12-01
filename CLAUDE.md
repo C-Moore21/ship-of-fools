@@ -20,7 +20,15 @@ Three-tier: LRU in-memory (`_LRUCache`, 500 entries, 5min TTL) → MongoDB → l
 Bump `_OBS_QUERY_VERSION` in `app.py` to force re-scrape of Observatory data.
 gzip middleware (`@app.after_request`) compresses JSON/text ≥1KB.
 
-## Cache seeding (Archive.org blocks Render's IP — must seed from local)
+## Cache seeding (seed from local — Archive.org from Render is slow, not blocked)
+
+> **Measured 2026-12-01, correcting a long-standing note here.** Archive.org *is*
+> reachable from Render: a cold `/api/sources/<id>/tracks` on a never-touched show
+> completed in **4.83s** and warmed `tracks_cache`. The per-request fallback paths do
+> work — they are just slow enough to feel broken, and risky against the 30s worker
+> timeout under concurrency. Seeding is still the right answer; "it 502s on Render" is
+> not why. Re-check before relying on either behaviour; it may be rate-limited rather
+> than flatly blocked.
 Run these scripts from a developer machine; they write directly to MongoDB Atlas:
 - `seed_cache.py` — `shows_year_cache` (31 years) + `today_cache` (365 days)
 - `seed_observatory.py` — `observatory_cache` (heatmap + scatter for 50 songs)
@@ -29,6 +37,11 @@ Run these scripts from a developer machine; they write directly to MongoDB Atlas
   `/api/shows/<date>?include=tracks` hit. Both come from one crawl — this script already
   fetches the exact metadata needed. `--no-tracks` to skip the second cache.
 - `seed_releases.py` — `releases_cache` (deaddisc.com official releases)
+
+`tracks_cache` coverage is the thing to watch: sampling 40 shows across eight years found
+only ~25% serving a bundled tracklist, because the cache only ever holds what someone has
+actually played out of 2,068 shows. Both UIs share it (keyed by archive identifier), so
+this is not one UI ignoring the other's cache — it is mostly empty for both.
 
 Re-run monthly to pick up new Archive.org uploads. `setlist_cache` is permanent but
 `tracks_cache` carries a 30-day TTL, so `seed_setlists.py` skips a date only when *both*
