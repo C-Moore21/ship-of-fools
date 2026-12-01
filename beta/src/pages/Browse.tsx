@@ -483,6 +483,7 @@ export function Browse({ compact, visualizer: _visualizer }: BrowseProps) {
             onSelect={selectShow}
             releaseMap={releaseMap ?? undefined}
             listenedDates={listenedSet ?? undefined}
+            loading={showsLoading}
           />
         </div>
 

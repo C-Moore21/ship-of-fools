@@ -7,6 +7,7 @@ import functools
 import time
 import random
 import threading
+import hashlib
 from collections import OrderedDict
 
 class _LRUCache:
@@ -1388,6 +1389,16 @@ def show_setlist_stats(show_date):
             norm_to_raw[n] = title
     norm_titles = list(norm_to_raw.keys())
 
+    # Same show + same tracklist always computes the same answer, and show
+    # detail re-requests it on every open.
+    _stats_key = "setlist-stats:%s:%s" % (
+        show_date,
+        hashlib.sha1("|".join(sorted(norm_titles)).encode("utf-8")).hexdigest()[:16],
+    )
+    _stats_cached = _cache_get(_stats_key)
+    if _stats_cached is not None:
+        return jsonify(_stats_cached)
+
     # Save this show's setlist in background
     def _save():
         for n in norm_titles:
@@ -1401,12 +1412,32 @@ def show_setlist_stats(show_date):
                 pass
     threading.Thread(target=_save, daemon=True).start()
 
+    # Every song's play dates in ONE round trip. This used to be a query per
+    # song — a 20-song setlist meant 20 sequential Atlas round trips and the
+    # endpoint measured ~2.9s in production, the single slowest thing in either
+    # UI. Grouping server-side makes it one.
+    dates_by_song = {}
+    if norm_titles:
+        try:
+            for row in setlist_cache.aggregate([
+                {"$match": {"song": {"$in": norm_titles}}},
+                {"$group": {"_id": "$song", "dates": {"$addToSet": "$date"}}},
+            ]):
+                dates_by_song[row["_id"]] = row.get("dates") or []
+        except Exception:
+            # Fall back to per-song reads rather than returning nothing.
+            for n in norm_titles:
+                try:
+                    dates_by_song[n] = [
+                        d["date"] for d in setlist_cache.find({"song": n}, {"date": 1, "_id": 0})
+                    ]
+                except Exception:
+                    dates_by_song[n] = []
+
     # Gap data per song
     song_data = {}
     for n in norm_titles:
-        all_dates = sorted(set(
-            d["date"] for d in setlist_cache.find({"song": n}, {"date": 1, "_id": 0})
-        ))
+        all_dates = sorted(set(dates_by_song.get(n) or []))
         prev_date  = next((d for d in reversed(all_dates) if d < show_date), None)
         next_date  = next((d for d in all_dates if d > show_date), None)
         perf_num   = sum(1 for d in all_dates if d <= show_date)
@@ -1438,11 +1469,13 @@ def show_setlist_stats(show_date):
             "drought_rank": drought_rank,  # 1 = longest gap ever for this song
         }
 
-    # Rarity score
+    # Rarity score. `total` already is this song's play count from the
+    # aggregation above, so the old count_documents-per-song fallback (another
+    # N queries whenever _SONG_PLAYS missed) is no longer needed.
     def _rarity(n):
         plays = _SONG_PLAYS.get(n)
         if plays is None:
-            plays = max(setlist_cache.count_documents({"song": n}), 5)
+            plays = max(len(dates_by_song.get(n) or []), 5)
         return max(0, min(100, round((1 - plays / _TOTAL_SHOWS) * 100)))
 
     rarities = [_rarity(n) for n in norm_titles]
@@ -1450,7 +1483,9 @@ def show_setlist_stats(show_date):
     label = ("Legendary" if score >= 90 else "Special Night" if score >= 75
              else "Rare Night" if score >= 60 else "Solid Night" if score >= 40
              else "Common Night")
-    return jsonify({"rarity_score": score, "rarity_label": label, "songs": song_data})
+    _payload = {"rarity_score": score, "rarity_label": label, "songs": song_data}
+    _cache_set(_stats_key, _payload)
+    return jsonify(_payload)
 
 @app.route("/api/listens/stats")
 @login_required
