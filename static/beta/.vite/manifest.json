@@ -1,6 +1,6 @@
 {
-  "__shared-DNLsQPoe.js": {
-    "file": "assets/_shared-DNLsQPoe.js",
+  "__shared-C3xRYzEO.js": {
+    "file": "assets/_shared-C3xRYzEO.js",
     "name": "_shared",
     "imports": [
       "_lucide-Dn_ltpyE.js",
@@ -23,7 +23,7 @@
     ]
   },
   "index.html": {
-    "file": "assets/index-D7Ul21bG.js",
+    "file": "assets/index-DvQXEFfI.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
@@ -47,7 +47,7 @@
     ]
   },
   "src/modals/BlindTestModal.tsx": {
-    "file": "assets/BlindTestModal-CLTmcf51.js",
+    "file": "assets/BlindTestModal-C_ioD8By.js",
     "name": "BlindTestModal",
     "src": "src/modals/BlindTestModal.tsx",
     "isDynamicEntry": true,
@@ -59,7 +59,7 @@
     ]
   },
   "src/modals/TodayInHistoryModal.tsx": {
-    "file": "assets/TodayInHistoryModal-fjRmQzOD.js",
+    "file": "assets/TodayInHistoryModal-DAtHbpVH.js",
     "name": "TodayInHistoryModal",
     "src": "src/modals/TodayInHistoryModal.tsx",
     "isDynamicEntry": true,
@@ -71,7 +71,7 @@
     ]
   },
   "src/observatory/ObservatoryModal.tsx": {
-    "file": "assets/ObservatoryModal-Aj0l5lh3.js",
+    "file": "assets/ObservatoryModal-sdzSmiGd.js",
     "name": "ObservatoryModal",
     "src": "src/observatory/ObservatoryModal.tsx",
     "isDynamicEntry": true,
@@ -82,7 +82,7 @@
     ]
   },
   "src/search/SearchPalette.tsx": {
-    "file": "assets/SearchPalette-Bxn3S85c.js",
+    "file": "assets/SearchPalette-nMisGVE1.js",
     "name": "SearchPalette",
     "src": "src/search/SearchPalette.tsx",
     "isDynamicEntry": true,
@@ -93,55 +93,55 @@
     ]
   },
   "src/sections/HistoryPanel.tsx": {
-    "file": "assets/HistoryPanel-Bg0Fn_s3.js",
+    "file": "assets/HistoryPanel-Cle_aMsf.js",
     "name": "HistoryPanel",
     "src": "src/sections/HistoryPanel.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
       "_lucide-Dn_ltpyE.js",
-      "__shared-DNLsQPoe.js",
+      "__shared-C3xRYzEO.js",
       "_react-vendor-CJoqRLx6.js"
     ]
   },
   "src/sections/LeaderboardPanel.tsx": {
-    "file": "assets/LeaderboardPanel-BkqOm9Bs.js",
+    "file": "assets/LeaderboardPanel-DprmeohC.js",
     "name": "LeaderboardPanel",
     "src": "src/sections/LeaderboardPanel.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
       "_lucide-Dn_ltpyE.js",
-      "__shared-DNLsQPoe.js",
+      "__shared-C3xRYzEO.js",
       "_react-vendor-CJoqRLx6.js"
     ]
   },
   "src/sections/RatedPanel.tsx": {
-    "file": "assets/RatedPanel-jbGBrSfc.js",
+    "file": "assets/RatedPanel-lGqEGVuG.js",
     "name": "RatedPanel",
     "src": "src/sections/RatedPanel.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
       "_lucide-Dn_ltpyE.js",
-      "__shared-DNLsQPoe.js",
+      "__shared-C3xRYzEO.js",
       "_react-vendor-CJoqRLx6.js"
     ]
   },
   "src/sections/StatsPanel.tsx": {
-    "file": "assets/StatsPanel-D1N0PzUK.js",
+    "file": "assets/StatsPanel-DdkeBehl.js",
     "name": "StatsPanel",
     "src": "src/sections/StatsPanel.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
       "_lucide-Dn_ltpyE.js",
-      "__shared-DNLsQPoe.js",
+      "__shared-C3xRYzEO.js",
       "_react-vendor-CJoqRLx6.js"
     ]
   },
   "src/tours/index.ts": {
-    "file": "assets/index-B1aDXN00.js",
+    "file": "assets/index-CQzxCwqJ.js",
     "name": "index",
     "src": "src/tours/index.ts",
     "isDynamicEntry": true,

@@ -285,13 +285,19 @@ export function useShow(base: Show | null): AsyncState<Show> {
         tempF: (weather as any).temp_f ?? (weather as any).tempF ?? 0,
       }
     }
-    const best = pickBestSource(rawSources)
-    // `tracks` is absent when the server had no cached tracklist (or is running
-    // a build without ?include=tracks) — that is a miss, not an empty show.
-    const bundle =
-      detail.tracks && detail.best_source_id === best.id
-        ? adaptTracksDoc(detail.tracks)
-        : await cachedTracks(best.id)
+    // When the server bundled a tracklist, play the source it names. It picks
+    // the highest-ranked source that is already warm in tracks_cache — which
+    // includes everything the classic UI has played — so insisting on our own
+    // pick here would discard a cache hit and force a second round trip (one
+    // Render often cannot even make, since Archive.org blocks its IP).
+    const serverPick = detail.tracks && detail.best_source_id
+      ? rawSources.find((s) => s.id === detail.best_source_id)
+      : undefined
+    const best = serverPick ?? pickBestSource(rawSources)
+    // `tracks` absent means a genuine cache miss, not an empty show.
+    const bundle = serverPick
+      ? adaptTracksDoc(detail.tracks as RawTracksDoc)
+      : await cachedTracks(best.id)
     const withTracks = (tracks: typeof bundle.tracks): Show => ({
       ...hydrateShow(base, rawSources, best, tracks, {
         taper: bundle.taper,
